@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <meta charset="UTF-8">
+    <title>BierBet - Login</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+    <div class="auth-box" style="text-align: center;">
+        <span style="font-size: 64px;">🍺</span>
+        <h2>BierBet login</h2>
+        <p style="color: var(--text-muted);">Zet je pinten strategisch in op je vriendengroep.</p>
+        
+        <% if (error) { %>
+            <div style="background: rgba(239,68,68,0.2); padding: 10px; border-radius: 6px; margin-bottom: 15px; color: #f87171;"><%= error %></div>
+        <% } %>
+
+        <form action="/login" method="POST" style="text-align: left;">
+            <label>Gebruikersnaam</label>
+            <input type="text" name="username" required>
+            
+            <label>Wachtwoord</label>
+            <input type="password" name="password" required>
+            
+            <button type="submit" style="width: 100%;">Inloggen 🍻</button>
+        </form>
+        <p style="margin-top: 20px; font-size: 14px;">
+            Nieuwe drinker? <a href="/register" style="color: var(--accent);">Account aanvragen</a>
+        </p>
+    </div>
+</body>
+</html>

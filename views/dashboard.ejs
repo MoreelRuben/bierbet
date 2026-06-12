@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <meta charset="UTF-8">
+    <title>BierBet Dashboard</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+    <div class="container">
+        
+        <header class="flex-nav">
+            <div>
+                <h1 style="margin: 0; font-size: 32px;">🍺 BierBet</h1>
+                <span style="color: var(--text-muted)">Welkom, top-drinker <strong><%= user.username %></strong></span>
+            </div>
+            <div style="text-align: right;">
+                <div style="font-size: 24px; font-weight: bold; color: #f59e0b;">🍺 <%= user.points %> Pinten</div>
+                <div style="margin-top: 5px; font-size: 14px;">
+                    <% if(user.is_admin) { %> <a href="/admin" style="color: #fca5a5; margin-right: 15px; text-decoration: none;">⚙️ Admin</a> <% } %>
+                    <a href="/logout" style="color: var(--text-muted);">Uitloggen</a>
+                </div>
+            </div>
+        </header>
+
+        <div class="grid">
+            
+            <main>
+                <h2 style="font-size: 20px; margin-bottom: 20px;">🔥 Openstaande BierPools</h2>
+                
+                <% if (bets.length === 0) { %>
+                    <div class="card" style="text-align: center; color: var(--text-muted);">
+                        Momenteel geen actieve weddenschappen. Iemand moet dringend een flater begaan.
+                    </div>
+                <% } %>
+
+                <% bets.forEach(bet => { %>
+                    <div class="card">
+                        <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+                            <h3 style="margin: 0 0 8px 0;"><%= bet.title %></h3>
+                            <span class="badge badge-open">Totaal: <%= bet.totalPool %> pinten</span>
+                        </div>
+                        <p style="color: var(--text-muted); margin-top: 0; font-size: 14px;"><%= bet.description %></p>
+                        
+                        <form action="/place-bet" method="POST" style="margin-top: 20px;">
+                            <input type="hidden" name="betId" value="<%= bet.id %>">
+                            
+                            <div class="radio-group">
+                                <% bet.options.forEach(opt => { %>
+                                    <label class="radio-label">
+                                        <input type="radio" name="optionId" value="<%= opt.id %>" required>
+                                        <div style="display: flex; justify-content: space-between; width: 100%;">
+                                            <span><%= opt.text %></span>
+                                            <span style="color: #f59e0b; font-weight: bold;">
+                                                x<%= opt.odds %> <small style="color: var(--text-muted); font-weight: normal;">(<%= opt.totalBet %> pnt)</small>
+                                            </span>
+                                        </div>
+                                    </label>
+                                <% }) %>
+                            </div>
+
+                            <div style="display: flex; gap: 10px; margin-top: 15px;">
+                                <input type="number" name="amount" placeholder="Aantal Pinten" required min="1" style="margin-bottom: 0;">
+                                <button type="submit" style="background: #f59e0b; color: #000;">Inzet Vergrendelen</button>
+                            </div>
+                        </form>
+                    </div>
+                <% }) %>
+            </main>
+
+            <aside>
+                
+                <div class="card" style="padding: 18px; border-color: #f59e0b;">
+                    <h4 style="margin-bottom: 12px; color: #f59e0b;">💸 Pinten Trakteren / Storten</h4>
+                    <form action="/stort" method="POST" style="margin: 0;">
+                        <label style="font-size: 12px; color: var(--text-muted);">Vriend selecteren:</label>
+                        <select name="toUserId" required>
+                            <% allUsers.forEach(u => { %>
+                                <option value="<%= u.id %>">Trakteer <%= u.username %></option>
+                            <% }) %>
+                        </select>
+                        <input type="number" name="amount" placeholder="Hoeveelheid pinten" min="1" required style="margin-bottom: 10px;">
+                        <button type="submit" style="width: 100%; padding: 8px; font-size: 14px;">Stort Pinten</button>
+                    </form>
+                </div>
+
+                <div class="card" style="padding: 18px;">
+                    <h4 style="margin-bottom: 12px; color: var(--text-muted); font-size: 14px; text-transform: uppercase;">📊 Winst status in pinten</h4>
+                    <div style="font-size: 14px;">
+                        <% leaderboard.forEach(player => { %>
+                            <div style="display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid var(--border);">
+                                <span><%= player.username %></span>
+                                <span style="font-weight: bold; color: <%= player.points >= 0 ? '#22c55e' : '#ef4444' %>">
+                                    <%= player.points %> pnt
+                                </span>
+                            </div>
+                        <% }) %>
+                    </div>
+                    <small style="color: var(--text-muted); display: block; margin-top: 10px; font-size: 11px;">Mensen onder de 0 punten moeten technisch gezien bier gaan halen voor de rest.</small>
+                </div>
+
+                <div class="card" style="padding: 18px;">
+                    <h4 style="margin-bottom: 12px; color: var(--text-muted); font-size: 14px; text-transform: uppercase;">📜 Mijn Inzet Logboek</h4>
+                    
+                    <% if (typeof history === 'undefined' || history.length === 0) { %>
+                        <p style="font-size: 14px; color: var(--text-muted); margin: 0;">Je hebt nog geen pinten geriskeerd.</p>
+                    <% } else { %>
+                        <% history.forEach(item => { %>
+                            <div style="border-bottom: 1px solid var(--border); padding: 12px 0; font-size: 14px;">
+                                <div style="font-weight: bold;"><%= item.bet_title %></div>
+                                <div style="margin-top: 4px; color: var(--text-muted); font-size: 13px;">
+                                    Inzet: <strong><%= item.amount %> pinten</strong> op [<%= item.picked_option %>]
+                                </div>
+                                <div style="margin-top: 4px; display: flex; justify-content: space-between; align-items: center;">
+                                    <% if (item.is_open === 1) { %>
+                                        <span class="badge badge-open">Lopend</span>
+                                        <span style="color: var(--accent);">Winstpot: +<%= item.winnings %> pnt</span>
+                                    <% } else if (item.option_id === item.winning_option_id) { %>
+                                        <span class="badge badge-won">Gewonnen ✅</span>
+                                        <span style="color: var(--success); font-weight: bold;">+<%= item.winnings + item.amount %> pinten gewonnen!</span>
+                                    <% } else { %>
+                                        <span class="badge badge-lost">Gecrashed ❌</span>
+                                        <span style="color: #ef4444;">-<%= item.amount %> pinten verloren</span>
+                                    <% } %>
+                                </div>
+                            </div>
+                        <% }) %>
+                    <% } %>
+                </div>
+            </aside>
+
+        </div>
+    </div>
+</body>
+</html>

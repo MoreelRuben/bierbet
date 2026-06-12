@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html>
+<head><title>Admin Panel</title></head>
+<body style="font-family: sans-serif; max-width: 800px; margin: 40px auto; padding: 20px;">
+    <h1>Admin Panel</h1>
+    <a href="/">Back to Dashboard</a>
+    <hr>
+
+    <h3>Approve Users</h3>
+    <% pendingUsers.forEach(u => { %>
+        <p><%= u.username %> 
+            <form action="/admin/approve/<%= u.id %>" method="POST" style="display:inline;"><button type="submit">Approve</button></form>
+        </p>
+    <% }) %>
+
+    <h3>Create New Satirical Bet</h3>
+    <form action="/admin/create-bet" method="POST">
+        <input type="text" name="title" placeholder="Bet Title (e.g. Brad spills his drink)" required><br><br>
+        <textarea name="description" placeholder="Description..."></textarea><br><br>
+        <input type="text" name="options" placeholder="Options separated by commas (e.g. Yes, No, Spills twice)" style="width: 300px;" required><br><br>
+        <button type="submit">Launch Bet</button>
+    </form>
+
+    <h3>Resolve Active Bets</h3>
+    <% openBets.forEach(bet => { %>
+        <div style="background: #eee; padding: 10px; margin-bottom: 10px;">
+            <p><strong><%= bet.title %></strong></p>
+            <form action="/admin/resolve-bet" method="POST">
+                <input type="hidden" name="betId" value="<%= bet.id %>">
+                <select name="winningOptionId">
+                    <% bet.options.forEach(opt => { %>
+                        <option value="<%= opt.id %>"><%= opt.text %></option>
+                    <% }) %>
+                </select>
+                <button type="submit">Declare Winner & Payout</button>
+            </form>
+        </div>
+    <% }) %>
+</body>
+</html>

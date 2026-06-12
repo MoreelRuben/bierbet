@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Register - Group Bets</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+    <div class="auth-box">
+        <h2>Register Account ✍️</h2>
+        <p style="color: var(--text-muted);">Your account must be manually verified by the boys before betting.</p>
+        
+        <% if (error) { %>
+            <div style="background: rgba(239,68,68,0.2); padding: 10px; border-radius: 6px; margin-bottom: 15px; color: #f87171;"><%= error %></div>
+        <% } %>
+
+        <form action="/register" method="POST">
+            <label>Choose Username</label>
+            <input type="text" name="username" required autocomplete="off">
+            
+            <label>Password</label>
+            <input type="password" name="password" required>
+            
+            <button type="submit" style="width: 100%;">Request Approval</button>
+        </form>
+        <p style="text-align: center; margin-top: 20px; font-size: 14px;">
+            Already have an account? <a href="/login" style="color: var(--accent);">Login here</a>
+        </p>
+    </div>
+</body>
+</html>

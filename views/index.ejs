@@ -1,0 +1,52 @@
+<!-- views/index.ejs -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= pageTitle %></title>
+    <style>
+        body {
+            font-family: system-ui, sans-serif;
+            background: #f4f4f9;
+            color: #333;
+            max-width: 600px;
+            margin: 40px auto;
+            padding: 20px;
+        }
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        }
+        button {
+            background: #0066cc;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="card">
+        <h1>Welcome to My New Monolith App!</h1>
+        <p>This frontend is being rendered directly by the Express backend running on <strong>Port <%= port %></strong>.</p>
+        
+        <hr style="border: 0; border-top: 1px solid #eee; margin: 20px 0;">
+
+        <h3>Test Server-to-Frontend Data:</h3>
+        <p>Server Time: <strong><%= serverTime %></strong></p>
+
+        <!-- A simple interactive form that talks back to our server -->
+        <form action="/submit" method="POST">
+            <input type="text" name="username" placeholder="Enter your name" required style="padding: 8px; width: 200px;">
+            <button type="submit">Greet Me</button>
+        </form>
+    </div>
+
+</body>
+</html>
